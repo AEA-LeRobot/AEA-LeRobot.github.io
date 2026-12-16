@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // "js": c'è JavaScript. "arm3d-wait": il braccio 3D può partire, quindi la foto di riserva resta nascosta (vedi main.js).
+    (function (r) { var c = navigator.connection; r.className = r.className.replace("no-js", "js") + (window.WebGLRenderingContext && !(c && c.saveData) ? " arm3d-wait" : ""); })(document.documentElement);
+  </script>
+
+  <title>SO-ARM · A robot arm that learns from our movements | AEA Politecnico di Milano</title>
+  <meta name="description" content="SO-ARM is a student project at Politecnico di Milano (AEA) building and training an open-source SO-101 robot arm: we guide it by hand, record the movements and a neural network learns to repeat them.">
+  <meta name="theme-color" content="#0d1424">
+  <meta name="color-scheme" content="light">
+
+  <!-- DOMAIN: site address. If it changes, also change it in index.html, robots.txt and sitemap.xml -->
+  <link rel="canonical" href="https://aea-lerobot.github.io/en/">
+  <link rel="alternate" hreflang="it" href="https://aea-lerobot.github.io/">
+  <link rel="alternate" hreflang="en" href="https://aea-lerobot.github.io/en/">
+  <link rel="alternate" hreflang="x-default" href="https://aea-lerobot.github.io/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SO-ARM · AEA PoliMi">
+  <meta property="og:title" content="SO-ARM · A robot arm that learns from our movements">
+  <meta property="og:description" content="Students at Politecnico di Milano are building and training an open-source robot arm that learns by watching demonstrations.">
+  <meta property="og:url" content="https://aea-lerobot.github.io/en/">
+  <meta property="og:image" content="https://aea-lerobot.github.io/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The team's SO-101 robot arm reaching for an orange cube in the lab">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261216f">
+  <script src="../assets/js/main.js?v=20261216" defer></script>
+  <link rel="modulepreload" href="../assets/js/arm3d.js?v=20261130b">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ResearchProject",
+    "name": "SO-ARM",
+    "alternateName": "AEA SO-ARM",
+    "description": "Student project at Politecnico di Milano: an open-source SO-101 robot arm trained by imitation with LeRobot.",
+    "url": "https://aea-lerobot.github.io/en/",
+    "logo": "https://aea-lerobot.github.io/assets/img/logo.png",
+    "image": "https://aea-lerobot.github.io/assets/img/og-image.jpg",
+    "foundingDate": "2025-09",
+    "inLanguage": ["it", "en"],
+    "location": { "@type": "Place", "address": { "@type": "PostalAddress", "addressLocality": "Milan", "addressCountry": "IT" } },
+    "parentOrganization": {
+      "@type": "Organization",
+      "name": "AEA · Automation Engineering Association",
+      "url": "https://www.polimi.it/en/students/associazioni-degli-studenti/automation-engineering-association",
+      "parentOrganization": { "@type": "CollegeOrUniversity", "name": "Politecnico di Milano", "url": "https://www.polimi.it/en" }
+    },
+    "sameAs": ["https://github.com/AEA-LeRobot", "https://huggingface.co/AEA-HF", "https://www.instagram.com/soarm.aea/"],
+    "knowsAbout": ["Robotics", "Robot learning", "Imitation learning", "Machine learning", "LeRobot", "SO-101"]
+  }
+  </script>
+</head>
+
+<body>
+  <!-- Icons used on the page (referenced with <use href="#i-name">) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 13l7 7 7-7"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+      <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+      <symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+      <symbol id="i-crosshair" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+      <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.3L4.5 19A2 2 0 0 0 6.2 22h11.6a2 2 0 0 0 1.7-3L14 9.3V2M8.5 2h7M7 16h10"/></symbol>
+      <symbol id="i-chef" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.46.32-.84.73-1.04a4 4 0 0 0-2.13-7.59 5 5 0 0 0-9.2 0 4 4 0 0 0-2.13 7.59c.41.2.73.58.73 1.04V20a1 1 0 0 0 1 1z"/><path d="M6 17h12"/></symbol>
+      <symbol id="i-loop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></symbol>
+      <symbol id="i-drag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="site-header is-top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="SO-ARM, back to top">
+        <img class="brand-dark" src="../assets/img/marchio.webp" alt="" width="44" height="34">
+        <img class="brand-light" src="../assets/img/marchio-chiaro.webp" alt="" width="44" height="34">
+        <span class="brand-text">
+          <span class="brand-name">SO-ARM</span>
+          <span class="brand-sub">AEA · PoliMi</span>
+        </span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="#project">Project</a></li>
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#events">Events</a></li>
+          <li><a href="#join">Join</a></li>
+          <li><a href="#sponsor">Sponsor</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <div class="lang-switch" aria-label="Language">
+            <a href="../" hreflang="it" lang="it">IT</a>
+            <span aria-current="true" lang="en">EN</span>
+          </div>
+          <a class="btn" href="#get-involved">Get involved</a>
+        </div>
+      </nav>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu" data-label-open="Open menu" data-label-close="Close menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="content">
+
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">AEA · Politecnico di Milano</p>
+            <h1 id="hero-title">A robot arm that <em>learns from our movements</em></h1>
+            <p class="hero-lead">We are students at Politecnico di Milano. Since September 2025 we have been building and training an open-source SO-101 arm: we guide it by hand, record the movements, and a neural network learns to repeat them on its own.</p>
+            <div class="btn-row">
+              <a class="btn" href="#join">Join the team <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn--ghost" href="#sponsor">Become a sponsor</a>
+            </div>
+          </div>
+
+          <!-- Interactive 3D arm. Without 3D (or JavaScript) the photo stays. -->
+          <figure class="hero-figure arm3d" data-arm3d data-model="../assets/3d/"
+            data-labels='{"base":"Base","servo":"6 STS3215 servos","upper":"Upper arm","lower":"Forearm","wrist":"Wrist","gripper":"Gripper","camera":"Wrist camera"}'>
+            <div class="arm3d-fallback">
+              <div class="hero-photo">
+                <picture>
+                  <source type="image/webp" srcset="../assets/img/lab-480.webp 480w, ../assets/img/lab-800.webp 800w, ../assets/img/lab-1200.webp 1200w" sizes="(max-width: 960px) 92vw, 480px">
+                  <img src="../assets/img/lab-800.jpg" srcset="../assets/img/lab-480.jpg 480w, ../assets/img/lab-800.jpg 800w, ../assets/img/lab-1200.jpg 1200w" sizes="(max-width: 960px) 92vw, 480px" width="1200" height="1600" alt="The SO-101 arm in the lab, connected to a laptop, reaching for an orange cube on the table" loading="lazy" decoding="async">
+                </picture>
+                <span class="callout callout--right" style="left:31%;top:45%" aria-hidden="true"><span class="callout-dot"></span><span class="callout-label">LeRobot · ACT policy</span></span>
+                <span class="callout callout--left" style="left:50%;top:61.5%" aria-hidden="true"><span class="callout-dot"></span><span class="callout-label">STS3215 servo</span></span>
+                <span class="callout callout--left" style="left:91%;top:55.5%" aria-hidden="true"><span class="callout-dot"></span><span class="callout-label">Wrist camera</span></span>
+                <span class="callout callout--left" style="left:83%;top:64%" aria-hidden="true"><span class="callout-dot"></span><span class="callout-label">Gripper</span></span>
+              </div>
+            </div>
+            <div class="arm3d-loading" aria-hidden="true">
+              <span class="arm3d-loading-floor"></span>
+              <span class="arm3d-loading-text">Loading the 3D model</span>
+              <span class="arm3d-loading-bar"><i></i></span>
+            </div>
+            <div class="arm3d-view"></div>
+            <div class="arm3d-labels" aria-hidden="true"></div>
+            <div class="arm3d-ui">
+              <p class="arm3d-hint"><svg aria-hidden="true"><use href="#i-drag"/></svg>Drag it: the more you move it, the more it comes apart</p>
+              <button class="arm3d-toggle" type="button" aria-pressed="false" data-label-off="Take it apart" data-label-on="Put it back"><svg aria-hidden="true"><use href="#i-layers"/></svg><span>Take it apart</span></button>
+            </div>
+            <figcaption class="visually-hidden">Interactive 3D model of the SO-101 arm: it can be rotated and taken apart to show the base, servo motors, upper arm, forearm, wrist, gripper and camera.</figcaption>
+          </figure>
+        </div>
+
+        <dl class="stats">
+          <div class="stat"><dt class="visually-hidden">Demonstrations</dt><dd style="margin:0"><span class="stat-value">50</span><span class="stat-label">demonstrations for the cube task</span></dd></div>
+          <div class="stat"><dt class="visually-hidden">Motors</dt><dd style="margin:0"><span class="stat-value">6</span><span class="stat-label">motors: 5 joints and the gripper</span></dd></div>
+          <div class="stat"><dt class="visually-hidden">Cameras</dt><dd style="margin:0"><span class="stat-value">30<small>fps</small></span><span class="stat-label">two cameras watch the table</span></dd></div>
+          <div class="stat"><dt class="visually-hidden">Events</dt><dd style="margin:0"><span class="stat-value">2026</span><span class="stat-label">on show at the Festival Universitario</span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===================== PROJECT ===================== -->
+    <section class="section" id="project" aria-labelledby="project-title">
+      <div class="container">
+        <div class="split">
+          <div class="reveal">
+            <p class="eyebrow">The project</p>
+            <h2 id="project-title">Instead of programming every movement, we show it</h2>
+            <div class="prose">
+              <p>For decades robots only did what someone had written line by line. Research is now taking another path: the robot watches how a movement is done and learns to repeat it. It's called <strong>imitation learning</strong>, and it's what we work on.</p>
+              <p>We do it with an <strong>SO-101</strong>, an open-source 3D-printed arm that costs a fraction of an industrial robot, and with <strong>LeRobot</strong>, Hugging Face's open-source robot learning library.</p>
+              <p>We are a group of students from <strong>AEA, Automation Engineering Association</strong>, the robotics and automation student association at Politecnico di Milano.</p>
+            </div>
+          </div>
+          <figure class="goal reveal" data-delay="1">
+            <div class="goal-mark" aria-hidden="true">“</div>
+            <blockquote>We guide it a few dozen times. Then it tries on its own.</blockquote>
+            <figcaption>The method, in one sentence</figcaption>
+          </figure>
+        </div>
+
+        <div class="grid grid-3 pillars">
+          <article class="pillar reveal">
+            <span class="pillar-num">01</span>
+            <h3>Open hardware</h3>
+            <p>The arm's design is public: anyone can print it, build it and improve it. Our code is on GitHub.</p>
+          </article>
+          <article class="pillar reveal" data-delay="1">
+            <span class="pillar-num">02</span>
+            <h3>Learning by imitation</h3>
+            <p>No hand-written trajectories: recorded demonstrations and a neural network that learns to repeat them.</p>
+          </article>
+          <article class="pillar reveal" data-delay="2">
+            <span class="pillar-num">03</span>
+            <h3>We learn together</h3>
+            <p>A guided path takes new members from installing the software to running their first policy on the real arm.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TODAY ===================== -->
+    <section class="section section--white" id="today" aria-labelledby="today-title">
+      <div class="container">
+        <header class="today-head reveal">
+          <div>
+            <p class="eyebrow">Where we are today</p>
+            <h2 id="today-title">The arm is built, and it has already learned its first moves</h2>
+          </div>
+          <p class="today-lead">A 3D-printed SO-101 arm, two cameras and dozens of recorded demonstrations. Here is what it can already do.</p>
+        </header>
+
+        <div class="today">
+          <figure class="today-video reveal">
+            <div class="media-frame">
+              <video muted loop playsinline controls preload="none" poster="../assets/img/video-poster.webp?v=3" width="368" height="368" aria-label="Video: the SO-101 arm picks up the orange cube and puts it in the box" data-autoplay>
+                <source src="../assets/video/cubo.mp4?v=3" type="video/mp4">
+              </video>
+              <button class="video-toggle" type="button" hidden data-label-pause="Pause the video" data-label-play="Play the video" aria-label="Pause the video"><span aria-hidden="true"></span></button>
+            </div>
+            <figcaption>Cube in the box</figcaption>
+          </figure>
+
+          <div class="today-side">
+            <ul class="facts reveal" data-delay="1">
+              <li class="fact">
+                <p class="fact-tag">Learned from demonstrations</p>
+                <h3>Picks up the orange cube</h3>
+                <p>We guided the arm dozens of times with a second "leader" arm. From those demonstrations a neural network (an ACT policy) learned to repeat the motion by watching the cameras.</p>
+                <a class="fact-link" href="https://huggingface.co/AEA-HF/cubo_arancione_100" rel="noopener" target="_blank">Public model and data on Hugging Face <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+              </li>
+              <li class="fact">
+                <p class="fact-tag">Programmed positions</p>
+                <h3>Picks up the charger</h3>
+                <p>Taught positions replayed in small steps, with motor safety checks.</p>
+              </li>
+              <li class="fact">
+                <p class="fact-tag">Open source</p>
+                <h3>Open hardware, open software</h3>
+                <p>A 3D-printed SO-101 arm with STS3215 servos, two 640×480 cameras at 30 frames per second and Hugging Face's LeRobot framework.</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="today-photos reveal" data-delay="2">
+          <figure class="today-photo">
+            <div class="media-frame">
+              <picture>
+                <source type="image/webp" srcset="../assets/img/polso-480.webp 480w, ../assets/img/polso-800.webp 800w" sizes="(max-width: 960px) 45vw, 560px">
+                <img src="../assets/img/polso-480.jpg" srcset="../assets/img/polso-480.jpg 480w, ../assets/img/polso-800.jpg 800w" sizes="(max-width: 960px) 45vw, 560px" width="800" height="1000" alt="Close-up of the SO-101 arm with the gripper open and the orange camera mounted on the wrist" loading="lazy" decoding="async">
+              </picture>
+            </div>
+            <figcaption>Wrist camera</figcaption>
+          </figure>
+          <figure class="today-photo">
+            <div class="media-frame">
+              <picture>
+                <source type="image/webp" srcset="../assets/img/arena-480.webp 480w, ../assets/img/arena-800.webp 800w" sizes="(max-width: 960px) 45vw, 560px">
+                <img src="../assets/img/arena-480.jpg" srcset="../assets/img/arena-480.jpg 480w, ../assets/img/arena-800.jpg 800w" sizes="(max-width: 960px) 45vw, 560px" width="800" height="1000" alt="The cardboard test area with blue tape: the arm, an orange cube and a box" loading="lazy" decoding="async">
+              </picture>
+            </div>
+            <figcaption>Test area</figcaption>
+          </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== HOW IT WORKS ===================== -->
+    <section class="section section--dark" id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">From our hand to the robot's movement</h2>
+          <p>The method we use, in four steps. It's called imitation learning, and many research labs work on it.</p>
+        </div>
+
+        <div class="stepper reveal" data-stepper>
+          <ul class="step-tabs" role="tablist" aria-label="The four steps" aria-orientation="vertical">
+            <li role="presentation"><button class="step-tab" type="button" role="tab" id="tab-1" aria-controls="step-1" aria-selected="true"><span class="step-num">01</span><span><span class="step-tab-title">Guide</span><span class="step-tab-sub">we show the movement</span></span></button></li>
+            <li role="presentation"><button class="step-tab" type="button" role="tab" id="tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1"><span class="step-num">02</span><span><span class="step-tab-title">Record</span><span class="step-tab-sub">every try becomes data</span></span></button></li>
+            <li role="presentation"><button class="step-tab" type="button" role="tab" id="tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1"><span class="step-num">03</span><span><span class="step-tab-title">Train</span><span class="step-tab-sub">the network learns</span></span></button></li>
+            <li role="presentation"><button class="step-tab" type="button" role="tab" id="tab-4" aria-controls="step-4" aria-selected="false" tabindex="-1"><span class="step-num">04</span><span><span class="step-tab-title">Run</span><span class="step-tab-sub">it tries on its own</span></span></button></li>
+          </ul>
+
+          <div>
+            <article class="step-panel" role="tabpanel" id="step-1" aria-labelledby="tab-1" tabindex="0">
+              <div class="step-media">
+                <picture>
+                  <source type="image/webp" srcset="../assets/img/guida-480.webp 480w, ../assets/img/guida-800.webp 800w" sizes="(max-width: 960px) 90vw, 360px">
+                  <img src="../assets/img/guida-480.jpg" srcset="../assets/img/guida-480.jpg 480w, ../assets/img/guida-800.jpg 800w" sizes="(max-width: 960px) 90vw, 360px" width="800" height="600" alt="A student moves the leader arm on the left; the SO-101 arm on the right copies the movement" loading="lazy" decoding="async">
+                </picture>
+              </div>
+              <div class="step-body">
+                <span class="who">Teleoperation · leader arm</span>
+                <h3>We show the movement</h3>
+                <p>We move a second arm, the leader, with our hands. The robot arm, the follower, copies every movement in real time. That's how we show it what to do.</p>
+                <div class="output">
+                  <div class="output-head">The link</div>
+                  <div class="output-body chips">
+                    <span class="chip"><b>Leader</b>our hand</span><span class="chip-arrow" aria-hidden="true">→</span>
+                    <span class="chip"><b>LeRobot</b>on the laptop</span><span class="chip-arrow" aria-hidden="true">→</span>
+                    <span class="chip"><b>Follower</b>6 motors</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="step-panel step-panel--wide" role="tabpanel" id="step-2" aria-labelledby="tab-2" tabindex="0" hidden>
+              <div class="step-media">
+                <picture>
+                  <source type="image/webp" srcset="../assets/img/registra-480.webp 480w, ../assets/img/registra-800.webp 800w" sizes="(max-width: 960px) 90vw, 360px">
+                  <img src="../assets/img/registra-480.jpg" srcset="../assets/img/registra-480.jpg 480w, ../assets/img/registra-800.jpg 800w" sizes="(max-width: 960px) 90vw, 360px" width="800" height="600" alt="The test area seen from above: the arm, the orange cube and the box" loading="lazy" decoding="async">
+                </picture>
+              </div>
+              <div class="step-body">
+                <span class="who">Dataset · LeRobot</span>
+                <h3>Every try becomes data</h3>
+                <p>Each demonstration is an episode: images from two cameras and the position of the six motors, thirty times a second. We collect dozens for each movement, moving the object slightly every time.</p>
+              </div>
+              <div class="output">
+                <div class="output-head">A real episode</div>
+                <div class="output-body">
+                  <div class="episode" data-episode="../assets/data/episodio.json" data-text='{"joints": ["Base rotation", "Shoulder", "Elbow", "Wrist", "Wrist roll", "Gripper"], "notes": ["opens", "grips the cube", "lets go"], "aria": "Chart: the position of the six motors during a real 11.6-second episode. The gripper opens at about 4 seconds, closes on the cube at about 8 and lets go at about 11.", "hint": "Hover over the chart to read the values"}'>
+                    <div class="episode-chart"></div>
+                    <ul class="episode-legend"></ul>
+                    <p class="episode-foot"><span>Episode 9 of 50 · 11.6 s · 30 readings per second</span><a href="https://huggingface.co/datasets/AEA-HF/SOARM101_merged" rel="noopener" target="_blank">The full dataset ↗</a></p>
+                  </div>
+                  <table>
+                    <tbody>
+                      <tr><th scope="row">cameras</th><td>2 · 640×480</td></tr>
+                      <tr><th scope="row">rate</th><td class="hl">30 per second</td></tr>
+                      <tr><th scope="row">motors</th><td>6 positions</td></tr>
+                      <tr><th scope="row">stored on</th><td>Hugging Face Hub</td></tr>
+                      <tr><th scope="row">cube dataset</th><td>50 episodes · 19,764 frames</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+
+            <article class="step-panel" role="tabpanel" id="step-3" aria-labelledby="tab-3" tabindex="0" hidden>
+              <div class="step-media">
+                <picture>
+                  <source type="image/webp" srcset="../assets/img/addestra-480.webp 480w, ../assets/img/addestra-800.webp 800w" sizes="(max-width: 960px) 90vw, 360px">
+                  <img src="../assets/img/addestra-480.jpg" srcset="../assets/img/addestra-480.jpg 480w, ../assets/img/addestra-800.jpg 800w" sizes="(max-width: 960px) 90vw, 360px" width="800" height="600" alt="The SO-101 arm next to a laptop showing its 3D model" loading="lazy" decoding="async">
+                </picture>
+              </div>
+              <div class="step-body">
+                <span class="who">ACT policy · GPU</span>
+                <h3>The network learns</h3>
+                <p>A neural network, ACT (Action Chunking with Transformers), studies the episodes and learns to predict the next movements from what it sees. Training needs a GPU: today we use Google Colab.</p>
+                <div class="output">
+                  <div class="output-head">Training</div>
+                  <div class="output-body">
+                    <table>
+                      <tbody>
+                        <tr><th scope="row">model</th><td class="hl">ACT</td></tr>
+                        <tr><th scope="row">watches</th><td>images and motors</td></tr>
+                        <tr><th scope="row">predicts</th><td>the next movements</td></tr>
+                        <tr><th scope="row">learns from</th><td>50 episodes · 100,000 steps</td></tr>
+                        <tr><th scope="row">runs on</th><td>GPU · Google Colab</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="step-panel" role="tabpanel" id="step-4" aria-labelledby="tab-4" tabindex="0" hidden>
+              <div class="step-media">
+                <picture>
+                  <source type="image/webp" srcset="../assets/img/esegue-480.webp 480w, ../assets/img/esegue-800.webp 800w" sizes="(max-width: 960px) 90vw, 360px">
+                  <img src="../assets/img/esegue-480.jpg" srcset="../assets/img/esegue-480.jpg 480w, ../assets/img/esegue-800.jpg 800w" sizes="(max-width: 960px) 90vw, 360px" width="800" height="600" alt="The arm's gripper holding the orange cube above the box" loading="lazy" decoding="async">
+                </picture>
+              </div>
+              <div class="step-body">
+                <span class="who">Inference · on the real arm</span>
+                <h3>It tries on its own</h3>
+                <p>The leader stays still. Now the arm looks through its cameras and decides its movements on its own, moment by moment. The more the scene resembles the demonstrations, the better it works.</p>
+                <div class="output">
+                  <div class="output-head">The loop</div>
+                  <div class="output-body chips">
+                    <span class="chip"><b>Cameras</b>see</span><span class="chip-arrow" aria-hidden="true">→</span>
+                    <span class="chip"><b>Policy</b>decides</span><span class="chip-arrow" aria-hidden="true">→</span>
+                    <span class="chip"><b>Motors</b>move</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TECHNOLOGY ===================== -->
+    <section class="section" id="technology" aria-labelledby="tech-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Technology</p>
+          <h2 id="tech-title">Built on open tools</h2>
+          <p>We use the same open-source tools as the robot learning community, and we publish our data and models.</p>
+        </div>
+        <div class="tech-grid">
+          <article class="tech reveal"><span class="tech-kind">Hardware</span><h3>SO-101</h3><p>Open-source arm by The Robot Studio, 3D-printed, with 6 servo motors.</p></article>
+          <article class="tech reveal" data-delay="1"><span class="tech-kind">Framework</span><h3>LeRobot</h3><p>Hugging Face's library to drive the arm, record demonstrations and train models.</p></article>
+          <article class="tech reveal" data-delay="2"><span class="tech-kind">Policy</span><h3>ACT</h3><p>The neural network that learns a movement from recorded demonstrations.</p></article>
+          <article class="tech reveal" data-delay="3"><span class="tech-kind">Data and models</span><h3>Hugging Face Hub</h3><p>Where we publish datasets and policies, versioned and open to everyone.</p></article>
+          <article class="tech reveal"><span class="tech-kind">Interface</span><h3>LeLab</h3><p>To drive the arm, record and run policies straight from the browser.</p></article>
+          <article class="tech reveal" data-delay="1"><span class="tech-kind">Training</span><h3>Google Colab</h3><p>Cloud GPUs to train policies, until we have a GPU of our own.</p></article>
+          <article class="tech reveal" data-delay="2"><span class="tech-kind">Language</span><h3>Python and PyTorch</h3><p>The code through which LeRobot and our scripts talk to the arm.</p></article>
+          <article class="tech reveal" data-delay="3"><span class="tech-kind">Manufacturing</span><h3>3D printing</h3><p>The arm's parts are 3D-printed: they can be repaired and modified in a few hours.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== JOURNEY ===================== -->
+    <section class="section section--white" id="journey" aria-labelledby="journey-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Our journey</p>
+          <h2 id="journey-title">From a box of parts to an arm that learns</h2>
+          <p>The milestones so far, and the two paths we will follow in parallel from next semester.</p>
+        </div>
+        <!-- MILESTONES: to update, add an <li> (phase--done = done, phase--now = ongoing) -->
+        <ol class="roadmap reveal">
+          <li class="phase phase--done"><span class="phase-dot" aria-hidden="true"></span><span class="phase-line" aria-hidden="true"></span><div class="phase-top"><span class="phase-num">Sep 2025</span><span class="tag tag--done">Done</span></div><h3>Getting started</h3><p>The group forms within AEA, with an SO-101 arm to assemble.</p></li>
+          <li class="phase phase--done"><span class="phase-dot" aria-hidden="true"></span><span class="phase-line" aria-hidden="true"></span><div class="phase-top"><span class="phase-num">First months</span><span class="tag tag--done">Done</span></div><h3>Arm up and running</h3><p>Assembled, calibrated and driven remotely with the leader arm.</p></li>
+          <li class="phase phase--done"><span class="phase-dot" aria-hidden="true"></span><span class="phase-line" aria-hidden="true"></span><div class="phase-top"><span class="phase-num">Apr 2026</span><span class="tag tag--done">Done</span></div><h3>First public model</h3><p>Dataset and ACT policy for the orange cube published on Hugging Face.</p></li>
+          <li class="phase phase--done"><span class="phase-dot" aria-hidden="true"></span><span class="phase-line" aria-hidden="true"></span><div class="phase-top"><span class="phase-num">2026</span><span class="tag tag--done">Done</span></div><h3>Festival Universitario</h3><p>The arm on show at Alcatraz in Milan, in the Tech Lab area.</p></li>
+          <li class="phase phase--now"><span class="phase-dot" aria-hidden="true"></span><span class="phase-line" aria-hidden="true"></span><div class="phase-top"><span class="phase-num">Nov 2026</span><span class="tag tag--now">Ongoing</span></div><h3>New members</h3><p>The guided path for people joining the team begins.</p></li>
+        </ol>
+        <!-- TWO PATHS: what we will do from next semester. Each path is a .branch; its last step (branch-goal) is the goal -->
+        <div class="fork reveal" id="paths">
+          <p class="fork-label">March to June 2027</p>
+          <div class="branches">
+            <div class="branch">
+              <div class="branch-head">
+                <p class="branch-kind">Competition</p>
+                <h3>LeHome Challenge</h3>
+                <p>An international competition where two SO-101 arms, the same model we use, learn to fold clothes.</p>
+                <div class="branch-links">
+                  <a class="fact-link" href="https://github.com/lehome-official/lehome-challenge" rel="noopener" target="_blank">The challenge on GitHub <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+                  <a class="fact-link" href="https://docs.nvidia.com/learning/physical-ai/sim-to-real-so-101/latest/index.html" rel="noopener" target="_blank">NVIDIA's SO-101 course <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+                </div>
+              </div>
+              <ol class="branch-steps">
+                <li><h4>Start from the 2026 edition</h4><p>We study the code, data and solutions that are already public.</p></li>
+                <li><h4>Create synthetic data</h4><p>With NVIDIA Isaac we record demonstrations in simulation, varying lights, colours and positions.</p></li>
+                <li><h4>From simulator to real arms</h4><p>We train the policies, test them in simulation and then on the table.</p></li>
+                <li class="branch-goal"><span class="tag">Goal</span><h4>Ready for the next edition</h4><p>The dates have not been announced yet.</p></li>
+              </ol>
+              <div class="branch-todo">
+                <h4>What there is to do</h4>
+                <ul>
+                  <li><b>Machine learning</b><span>Train policies that fold clothes and measure how often they succeed.</span></li>
+                  <li><b>Software</b><span>Get the official simulator running and automate the tests.</span></li>
+                  <li><b>Data</b><span>Generate synthetic data and combine it with real demonstrations.</span></li>
+                  <li><b>Hardware</b><span>Assemble and calibrate a two-arm station.</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="branch">
+              <div class="branch-head">
+                <p class="branch-kind">Research</p>
+                <h3>From words to movements</h3>
+                <p>Telling the arm what to do, in words. An AI model that understands images and language (VLM) looks at the scene, chooses the moves and guides the arm, without being retrained for every task.</p>
+                <div class="branch-links">
+                  <span>Inspired by</span>
+                  <a class="fact-link" href="https://experience-time-scaling.github.io/" rel="noopener" target="_blank">Experience-time Scaling <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+                  <a class="fact-link" href="https://robolive-latent2target.github.io/" rel="noopener" target="_blank">RoboLive <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+                </div>
+              </div>
+              <ol class="branch-steps">
+                <li><h4>Study the reference work</h4><p>We learn how it works and what we can bring to our arm.</p></li>
+                <li><h4>Build the basic moves</h4><p>Reach, grasp, place: functions the model can call.</p></li>
+                <li><h4>Let it practise</h4><p>It tries, makes mistakes and keeps what works.</p></li>
+                <li class="branch-goal"><span class="tag">Goal</span><h4>You ask in words, the arm does it</h4><p>A demo on the real arm.</p></li>
+              </ol>
+              <div class="branch-todo">
+                <h4>What there is to do</h4>
+                <ul>
+                  <li><b>Machine learning</b><span>Try different VLMs and compare them with VLAs and with the policy we already have.</span></li>
+                  <li><b>Software</b><span>Connect the model to the arm: from a sentence to a sequence of moves.</span></li>
+                  <li><b>Data</b><span>Measure the trials: how many succeed, how long they take, where they fail.</span></li>
+                  <li><b>Robotics</b><span>Precise basic moves, with safety limits on the movements the AI decides.</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="roadmap-note reveal">
+          <p>Pick the path you're most curious about. No experience needed: you learn by doing.</p>
+          <a class="btn" href="#join">Join the team <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== EVENTS ===================== -->
+    <section class="section" id="events" aria-labelledby="events-title">
+      <div class="container event">
+        <div class="reveal">
+          <p class="eyebrow">Events</p>
+          <h2 id="events-title">At the Festival Universitario 2026</h2>
+          <div class="prose">
+            <p>We brought the arm to <strong>Alcatraz in Milan</strong>, in the <strong>Tech Lab</strong> area, alongside other Politecnico student teams. Anyone passing by could watch it at work in its test area and hear how it learns.</p>
+          </div>
+          <p class="event-meta"><svg aria-hidden="true"><use href="#i-calendar"/></svg>Festival Universitario 2026 · Alcatraz, Milan</p>
+          <div class="btn-row">
+            <a class="btn btn--dark" href="#contact">Want the arm at your event? <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+        <div class="event-photos reveal" data-delay="1">
+          <figure>
+            <picture>
+              <source type="image/webp" srcset="../assets/img/evento-stand-480.webp 480w, ../assets/img/evento-stand-800.webp 800w, ../assets/img/evento-stand-1200.webp 1200w" sizes="(max-width: 960px) 55vw, 340px">
+              <img src="../assets/img/evento-stand-800.jpg" srcset="../assets/img/evento-stand-480.jpg 480w, ../assets/img/evento-stand-800.jpg 800w" sizes="(max-width: 960px) 55vw, 340px" width="800" height="1000" alt="The AEA stand in the Tech Lab area of the Festival Universitario 2026: robot arms and the lit test area" loading="lazy" decoding="async">
+            </picture>
+            <figcaption>The stand in the Tech Lab</figcaption>
+          </figure>
+          <figure>
+            <picture>
+              <source type="image/webp" srcset="../assets/img/evento-arena-480.webp 480w, ../assets/img/evento-arena-800.webp 800w" sizes="(max-width: 960px) 45vw, 280px">
+              <img src="../assets/img/evento-arena-480.jpg" srcset="../assets/img/evento-arena-480.jpg 480w, ../assets/img/evento-arena-800.jpg 800w" sizes="(max-width: 960px) 45vw, 280px" width="800" height="1000" alt="The SO-101 arm at work in the lit test area during the festival" loading="lazy" decoding="async">
+            </picture>
+            <figcaption>The test area</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== GET INVOLVED ===================== -->
+    <section class="section section--white" id="get-involved" aria-labelledby="involved-title">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <p class="eyebrow">Get involved</p>
+          <h2 id="involved-title">There's a place for you in this project</h2>
+          <p>Whether you're a student, a company or a professor, there's something we can do together.</p>
+        </div>
+
+        <div class="audience">
+          <article class="card card--hover reveal">
+            <span class="card-icon"><svg aria-hidden="true"><use href="#i-cap"/></svg></span>
+            <h3>Students</h3>
+            <p>Into robotics, AI or building things with your hands? No experience needed: just curiosity, the drive to build things and a bit of time.</p>
+            <a class="link-arrow" href="#join">Join the team <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+          <article class="card card--hover reveal" data-delay="1">
+            <span class="card-icon"><svg aria-hidden="true"><use href="#i-building"/></svg></span>
+            <h3>Companies</h3>
+            <p>Hardware, computing power, expertise: a little goes a long way. In return, visibility and direct contact with motivated students.</p>
+            <a class="link-arrow" href="#sponsor">Become a sponsor <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+          <article class="card card--hover reveal" data-delay="2">
+            <span class="card-icon"><svg aria-hidden="true"><use href="#i-flask"/></svg></span>
+            <h3>Professors and researchers</h3>
+            <p>We're looking for advice, reviews and collaborations on robot learning, computer vision and control. Even a short chat helps.</p>
+            <a class="link-arrow" href="#contact">Let's collaborate <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+        </div>
+
+        <!-- Join -->
+        <div class="offer" id="join">
+          <div class="reveal">
+            <p class="eyebrow">For students</p>
+            <h2>Join the team</h2>
+            <div class="prose">
+              <p>You work on a real robot, not just in simulation, with the tools research labs use today. You learn alongside students from different programmes and come away with a concrete project to talk about.</p>
+            </div>
+            <ul class="checklist" style="margin-top:24px">
+              <li><span><strong>Two open projects:</strong> the LeHome Challenge and an arm you control with words. <a href="#paths">See what there is to do</a>.</span></li>
+              <li><span><strong>Hands on the arm:</strong> demonstrations, tests, measurements.</span></li>
+              <li><span><strong>Real tools:</strong> LeRobot, PyTorch, Hugging Face.</span></li>
+              <li><span><strong>Learn by doing:</strong> no prerequisites, we grow together.</span></li>
+              <li><span><strong>A guided path:</strong> week by week, from installing LeRobot to the first policy on the arm. <a href="https://github.com/AEA-LeRobot/Roadmap" rel="noopener" target="_blank">It's public on GitHub</a>.</span></li>
+            </ul>
+            <p class="note"><strong>Ideas drive this project.</strong> Every proposal is considered, whatever the background or experience of the person behind it. We especially look for proactive people who come with ideas to develop and discuss with the team.</p>
+            <div class="btn-row">
+              <!-- EMAIL: team address, also used in Sponsor, Contact and the footer -->
+              <a class="btn" href="mailto:soarm.robotics.aea@gmail.com?subject=I%20want%20to%20join%20SO-ARM">Apply <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <p style="margin-top:16px;font-size:.9rem;color:var(--ink-3)">The team is part of AEA: to join you need to be enrolled at Politecnico di Milano.</p>
+          </div>
+          <div class="reveal" data-delay="1">
+            <p class="subhead">Open roles</p>
+            <div class="roles">
+              <div class="role"><h3><svg aria-hidden="true"><use href="#i-sparkles"/></svg>Machine learning</h3><p>Train and improve policies, measure how often they succeed.</p></div>
+              <div class="role"><h3><svg aria-hidden="true"><use href="#i-eye"/></svg>Data</h3><p>Record quality datasets: lighting, framing, variety of examples.</p></div>
+              <div class="role"><h3><svg aria-hidden="true"><use href="#i-crosshair"/></svg>Robotics</h3><p>Calibration, motor control, arm safety.</p></div>
+              <div class="role"><h3><svg aria-hidden="true"><use href="#i-code"/></svg>Software</h3><p>Python and LeRobot: tools to record, train and run policies.</p></div>
+              <div class="role"><h3><svg aria-hidden="true"><use href="#i-wrench"/></svg>Hardware</h3><p>3D printing, cameras, assembling and maintaining the arms.</p></div>
+              <div class="role"><h3><svg aria-hidden="true"><use href="#i-megaphone"/></svg>Communication</h3><p>Website, social media, events and sponsor relations.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sponsor -->
+        <div class="offer" id="sponsor">
+          <div class="reveal">
+            <p class="eyebrow">For companies</p>
+            <h2>Support the project</h2>
+            <div class="prose">
+              <p>We are a student project with no funding of our own. Every contribution, however small, turns directly into hardware, training hours and results to show.</p>
+            </div>
+            <p class="subhead" style="margin-top:28px">What we offer</p>
+            <ul class="checklist">
+              <li><span><strong>Your logo</strong> on the website, in presentations and at events.</span></li>
+              <li><span><strong>Visibility</strong> among engineering students at Politecnico di Milano.</span></li>
+              <li><span><strong>Direct contact</strong> with motivated students: future interns and colleagues.</span></li>
+              <li><span><strong>Live demos</strong> of the arm, at our place or at your events.</span></li>
+            </ul>
+            <div class="btn-row">
+              <a class="btn btn--dark" href="mailto:soarm.robotics.aea@gmail.com?subject=SO-ARM%20sponsorship">Let's talk <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="reveal" data-delay="1">
+            <p class="subhead">What we need</p>
+            <div class="needs">
+              <div class="need"><b>Priority</b><strong>An NVIDIA GPU</strong><span>Today we train on Google Colab, with time and memory limits. A GPU of our own means more experiments.</span></div>
+              <div class="need"><b>Hardware</b><strong>Parts and spares</strong><span>Servo motors, cameras, 3D printing filament.</span></div>
+              <div class="need"><b>Visibility</b><strong>Events and venues</strong><span>Fairs, open days and company events where we can show the arm live.</span></div>
+              <div class="need"><b>Expertise</b><strong>Mentoring</strong><span>Engineers working with robots and AI who'd like to give us advice.</span></div>
+            </div>
+            <!-- SPONSORS: add logos here once the first ones arrive -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CONTACT ===================== -->
+    <section class="section section--dark contact" id="contact" aria-labelledby="contact-title">
+      <div class="container contact-grid">
+        <div class="reveal">
+          <p class="eyebrow">Contact</p>
+          <h2 id="contact-title">Let's talk</h2>
+          <p style="font-size:1.15rem;max-width:520px">Want to join the team, support us or see the arm live? Write to us: we answer everyone.</p>
+          <a class="contact-mail" href="mailto:soarm.robotics.aea@gmail.com"><svg aria-hidden="true" width="28" height="28"><use href="#i-mail"/></svg>soarm.robotics.aea@gmail.com</a>
+        </div>
+        <ul class="contact-links reveal" data-delay="1">
+          <li><a href="https://github.com/AEA-LeRobot" rel="noopener" target="_blank"><span><small>Our code</small><strong>AEA-LeRobot on GitHub</strong></span><svg aria-hidden="true"><use href="#i-github"/></svg></a></li>
+          <li><a href="https://huggingface.co/AEA-HF" rel="noopener" target="_blank"><span><small>Models and datasets</small><strong>AEA-HF on Hugging Face</strong></span><svg aria-hidden="true"><use href="#i-external"/></svg></a></li>
+          <li><a href="https://www.polimi.it/en/students/associazioni-degli-studenti/automation-engineering-association" rel="noopener" target="_blank"><span><small>The association</small><strong>AEA on polimi.it</strong></span><svg aria-hidden="true"><use href="#i-external"/></svg></a></li>
+          <li><a href="https://www.instagram.com/soarm.aea/" rel="noopener" target="_blank"><span><small>Follow us on Instagram</small><strong>@soarm.aea</strong></span><svg aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
+          <!-- SOCIAL: add LinkedIn here when available, copying the Instagram line -->
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="../assets/img/marchio-chiaro.webp" alt="" width="52" height="40" loading="lazy">
+          <div>
+            <strong>SO-ARM</strong>
+            <p>A project by AEA, Automation Engineering Association, a student association at Politecnico di Milano.</p>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h2>Site</h2>
+          <ul>
+            <li><a href="#project">Project</a></li>
+            <li><a href="#how-it-works">How it works</a></li>
+            <li><a href="#events">Events</a></li>
+            <li><a href="#get-involved">Get involved</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Contact</h2>
+          <ul>
+            <li><a href="mailto:soarm.robotics.aea@gmail.com">soarm.robotics.aea@gmail.com</a></li>
+            <li><a href="https://github.com/AEA-LeRobot" rel="noopener" target="_blank">GitHub</a></li>
+            <li><a href="https://huggingface.co/AEA-HF" rel="noopener" target="_blank">Hugging Face</a></li>
+            <li><a href="https://www.instagram.com/soarm.aea/" rel="noopener" target="_blank">Instagram</a></li>
+            <li><a href="../" hreflang="it" lang="it">Versione italiana</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> SO-ARM · AEA Politecnico di Milano</p>
+        <p>3D model: SO-101 by <a href="https://github.com/TheRobotStudio/SO-ARM100" rel="noopener" target="_blank">The Robot Studio</a> (Apache-2.0). Trademarks mentioned belong to their respective owners.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

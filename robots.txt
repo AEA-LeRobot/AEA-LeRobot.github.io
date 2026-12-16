@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aea-lerobot.github.io/sitemap.xml
